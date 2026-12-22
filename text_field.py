@@ -21,6 +21,7 @@ class TextField(QTextEdit):
         num_lines=None,
         unfocus_on_click=True,
         hide_scrollbar=True,
+        left_to_right=False,
     ):
         super().__init__()
         self.styling = styling
@@ -51,6 +52,11 @@ class TextField(QTextEdit):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         if hide_scrollbar:
             self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+        if left_to_right:
+            option = self.document().defaultTextOption()
+            option.setTextDirection(Qt.LayoutDirection.LeftToRight)
+            self.document().setDefaultTextOption(option)
 
         # Paste text without keeping formatting
         self.installEventFilter(self)

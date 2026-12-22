@@ -21,7 +21,13 @@ class AutocompleteLineTextField(TextField):
         legilo_translator=None,
     ):
         super().__init__(
-            styling, position, styling_key, num_lines, unfocus_on_click, hide_scrollbar
+            styling,
+            position,
+            styling_key,
+            num_lines,
+            unfocus_on_click,
+            hide_scrollbar,
+            left_to_right=True,
         )
         self.use_web = use_web
         self.legilo_translator = legilo_translator

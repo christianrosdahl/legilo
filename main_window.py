@@ -24,6 +24,8 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+from remove_pronunciation_accents import remove_pronunciation_accents
+
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = ""
 import pygame  # Play mp3 files from gtts
 from googletrans import Translator
@@ -286,12 +288,14 @@ class MainWindow(QMainWindow):
         )
 
         # Word text field
-        self.word_text_field = TextField(self.styling, "right", "lookup_word", 1)
+        self.word_text_field = TextField(
+            self.styling, "right", "lookup_word", 1, left_to_right=True
+        )
         self.word_text_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
 
         # Edit personal translation text field
         self.personal_trans_text_field = TextField(
-            self.styling, "right", "translation", 3
+            self.styling, "right", "translation", 3, left_to_right=True
         )
         self.personal_trans_text_field.setSizePolicy(
             QSizePolicy.Expanding, QSizePolicy.Minimum
@@ -332,7 +336,11 @@ class MainWindow(QMainWindow):
 
         # Translation text field (resizable)
         self.translation_text_field = TextField(
-            self.styling, "right", "translation", hide_scrollbar=False
+            self.styling,
+            "right",
+            "translation",
+            hide_scrollbar=False,
+            left_to_right=True,
         )
         self.translation_text_field.setSizePolicy(
             QSizePolicy.Expanding, QSizePolicy.Expanding
@@ -340,7 +348,12 @@ class MainWindow(QMainWindow):
 
         # Remark text field
         self.remark_text_field = TextField(
-            self.styling, "right", "remark", 10, hide_scrollbar=False
+            self.styling,
+            "right",
+            "remark",
+            10,
+            hide_scrollbar=False,
+            left_to_right=True,
         )
         self.remark_text_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
 
@@ -883,7 +896,13 @@ class MainWindow(QMainWindow):
         # words = re.findall(r"\b\w+(?:[-']\w+)*\b", text)
 
         # Same as above, but also separates at apostrophes, so that "can't" -> ["can", "t"]
-        words = re.findall(r"\b\w+(?:-\w+)*\b", text.replace("'", " "))
+        if self.language == "arabic":
+            MARKS = r"\u0300-\u036F\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED"
+            words = re.findall(
+                rf"[\w{MARKS}]+(?:-[\w{MARKS}]+)*", text.replace("'", " ")
+            )
+        else:
+            words = re.findall(r"\b\w+(?:-\w+)*\b", text.replace("'", " "))
 
         start_idx = 0
         for word_num, word in enumerate(words, 1):
@@ -1359,7 +1378,11 @@ class MainWindow(QMainWindow):
         # Show Wiktionary translations
         for i, item in enumerate(trans):
             if "source" in item and item["source"] == "Wiktionary":
-                if "word" in item:
+                if self.language == "arabic" and "word_with_accents" in item:
+                    self.translation_text_field.insert_text(
+                        item["word_with_accents"], style_word
+                    )
+                elif "word" in item:
                     self.translation_text_field.insert_text(item["word"], style_word)
                 if "part_of_speech" in item:
                     self.translation_text_field.insert_text(" (", style_parenthesis)
@@ -2298,6 +2321,8 @@ class MainWindow(QMainWindow):
                     )
             elif self.active_word_num:
                 lookup_text = self.get_active_word()
+
+        lookup_text = remove_pronunciation_accents(self.language, lookup_text)
 
         if lookup_text:
             url = url_parts[0] + lookup_text + url_parts[1]

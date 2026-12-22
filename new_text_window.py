@@ -70,7 +70,7 @@ class NewTextWindow(GeneralWindow):
             first_line = text.split("\n")[0]
             if self.is_url(first_line):
                 try:
-                    (title, text) = autoread(first_line)
+                    title, text = autoread(first_line)
                 except:
                     title = "Failed to fetch the page."
                     text = ""
@@ -127,7 +127,7 @@ class NewTextWindow(GeneralWindow):
         # Replace spaces with underscores and remove any non-alphanumeric characters (optional)
         file_name = re.sub(r"[^a-zA-Z0-9_ ]", "", unaccented_string).replace(" ", "_")
 
-        if len(file_name) > 0:
+        if len(file_name.replace("_", "")) > 0:
             file_name = str(date.today()) + "_" + file_name
         else:
             file_name = datetime.now().strftime("%Y-%m-%d_%H_%M_%S")

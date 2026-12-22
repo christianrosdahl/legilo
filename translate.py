@@ -12,7 +12,6 @@ from gpt_translator import GPTTranslator
 from language_code import get_language_code
 from remove_pronunciation_accents import remove_pronunciation_accents
 
-
 # Ignore warnings from and related to stanza
 warnings.filterwarnings(
     "ignore", category=UserWarning, module="torch._weights_only_unpickler"
@@ -85,8 +84,10 @@ class LegiloTranslator:
             self.language = "Serbo-Croatian"  # Used in Wiktionary
         self.use_lemma = use_lemma
         self.machine_translator = machine_translator
-        if self.language == "Greek":
-            self.use_lemma = False  # Didn't get the lemmatizer to work for Greek
+        if self.language in ["Arabic", "Greek"]:
+            self.use_lemma = (
+                False  # Didn't get the lemmatizer to work for Arabic or Greek
+            )
         if self.use_lemma:
             print(
                 "Loading models for finding dictionary forms of words to look up (lemmatizer).\n"
@@ -443,9 +444,12 @@ class LegiloTranslator:
                 # Extract headword
                 if found_word and element.find("strong", class_="headword"):
                     headword = element.find("strong", class_="headword").text
-                    results[-1]["word"] = remove_pronunciation_accents(
+                    word_without_accents = remove_pronunciation_accents(
                         self.language, headword
                     )
+                    results[-1]["word"] = word_without_accents
+                    if word_without_accents != headword:
+                        results[-1]["word_with_accents"] = headword
                 # Extract gender if available
                 gender_tag = element.find("span", class_="gender")
                 if found_word and gender_tag:

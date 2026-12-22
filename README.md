@@ -12,7 +12,7 @@ New words are words that haven't been seen previously in any text. Learning word
 
 When reading a text, you iterate through the new and learning words using the keyboard (see below), or select words by clicking them. The current word is marked with an orange background. You can look up a marked word easily or change the label of it using the keyboard as well.
 
-**Language support**: I have tested the app with Spanish, German, French, Italian, Russian, Croatian, and Swedish. However, it should also work well for many other languages. Just add the language you want to learn to the `config.json` file (see "Configuration" below) and try it out!
+**Language support**: I have tested the app with Spanish, German, French, Italian, Russian, Croatian, Swedish, Greek, and Arabic. However, it should also work well for many other languages. Just add the language you want to learn to the `config.json` file (see "Configuration" below) and try it out!
 
 # How to use it?
 
