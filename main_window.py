@@ -1589,7 +1589,8 @@ class MainWindow(QMainWindow):
             if self.page_index < len(self.pages) - 1:
                 self.set_active_word_num(None)
                 self.open_page(self.page_index + 1, scroll_to_active=False)
-                self.go_to_next(skip_known, autoscroll_if_enabled=False)
+                if not self.get_first_marked_word() == None:
+                    self.go_to_next(skip_known, autoscroll_if_enabled=False)
                 return
         self.set_active_word_num(next_word_num)
         if self.autoscroll and autoscroll_if_enabled:
