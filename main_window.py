@@ -2323,9 +2323,8 @@ class MainWindow(QMainWindow):
             elif self.active_word_num:
                 lookup_text = self.get_active_word()
 
-        lookup_text = remove_pronunciation_accents(self.language, lookup_text)
-
         if lookup_text:
+            lookup_text = remove_pronunciation_accents(self.language, lookup_text)
             url = url_parts[0] + lookup_text + url_parts[1]
             self.browser_controller.open_url(url)
 
